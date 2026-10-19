@@ -197,7 +197,6 @@ int sum_arrays(const int *data, size_t k, size_t n, long long *res,
         }
         barrier_ready = 1;
     }
-
     size_t created = 0;
     for (; created < t; created++) {
         args[created] = (worker_arg_t){
