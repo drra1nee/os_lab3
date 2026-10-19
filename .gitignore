@@ -1,0 +1,7 @@
+build/
+array_sum
+*.o
+.idea/
+.vscode/
+strace*.txt
+~$*
