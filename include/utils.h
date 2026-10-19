@@ -8,6 +8,7 @@
 #include <unistd.h>
 
 pid_t get_tid(void);
+
 double now_sec(void);
 
 // число потоков процесса из /proc/self/status
