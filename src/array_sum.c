@@ -172,46 +172,51 @@ int sum_arrays(const int *data, size_t k, size_t n, long long *res,
         return 0;
     }
 
-    int rc = -1;
     pthread_t *tids = malloc(t * sizeof(pthread_t));
     worker_arg_t *args = malloc(t * sizeof(worker_arg_t));
-    long long *partials = NULL;
-    pthread_barrier_t barrier;
-    int barrier_ready = 0;
-
     if (tids == NULL || args == NULL) {
         perror("malloc(threads)");
-        goto out;
+        free(tids);
+        free(args);
+        return -1;
     }
 
+    long long *partials = NULL;
+    pthread_barrier_t barrier;
     if (s == STRAT_ARRAYS) {
         partials = malloc(t * n * sizeof(long long));
         if (partials == NULL) {
             perror("malloc(partials)");
-            goto out;
+            free(tids);
+            free(args);
+            return -1;
         }
         int e = pthread_barrier_init(&barrier, NULL, (unsigned)t);
         if (e != 0) {
             fprintf(stderr, "pthread_barrier_init: %s\n", strerror(e));
-            goto out;
+            free(partials);
+            free(tids);
+            free(args);
+            return -1;
         }
-        barrier_ready = 1;
     }
-    size_t created = 0;
-    for (; created < t; created++) {
-        args[created] = (worker_arg_t){
+
+    for (size_t i = 0; i < t; i++) {
+        args[i] = (worker_arg_t){
             .data = data, .k = k, .n = n, .res = res, .partials = partials,
-            .id = created, .nthreads = t, .strategy = s, .barrier = &barrier,
+            .id = i, .nthreads = t, .strategy = s, .barrier = &barrier,
             .verbose = opts->verbose, .pause_sec = opts->pause_sec,
         };
-        int e = pthread_create(&tids[created], NULL, worker, &args[created]);
+        int e = pthread_create(&tids[i], NULL, worker, &args[i]);
         if (e != 0) {
-            fprintf(stderr, "pthread_create (поток %zu): %s\n", created, strerror(e));
+            fprintf(stderr, "pthread_create (поток %zu): %s\n", i, strerror(e));
             // запущенные потоки зависнут на барьере, так что просто выходим
             if (s == STRAT_ARRAYS)
                 exit(EXIT_FAILURE);
-            join_all(tids, created);
-            goto out;
+            join_all(tids, i);
+            free(tids);
+            free(args);
+            return -1;
         }
     }
 
@@ -222,13 +227,11 @@ int sum_arrays(const int *data, size_t k, size_t n, long long *res,
                (int)getpid(), (int)get_tid(), t, info->proc_threads);
 
     join_all(tids, t);
-    rc = 0;
 
-out:
-    if (barrier_ready)
+    if (s == STRAT_ARRAYS)
         pthread_barrier_destroy(&barrier);
     free(partials);
     free(args);
     free(tids);
-    return rc;
+    return 0;
 }

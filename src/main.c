@@ -81,20 +81,20 @@ int main(int argc, char **argv)
         fill_random(data, k, n);
     }
 
-    int rc = EXIT_FAILURE;
-    long long *res = NULL, *ref = NULL;
-
     if (bench) {
-        if (run_benchmark(data, k, n, threads, strategy) == 0)
-            rc = EXIT_SUCCESS;
-        goto out;
+        int rc = run_benchmark(data, k, n, threads, strategy);
+        free(data);
+        return rc == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
     }
 
-    res = malloc(n * sizeof(long long));
-    ref = malloc(n * sizeof(long long));
+    long long *res = malloc(n * sizeof(long long));
+    long long *ref = malloc(n * sizeof(long long));
     if (res == NULL || ref == NULL) {
         perror("malloc(result)");
-        goto out;
+        free(ref);
+        free(res);
+        free(data);
+        return EXIT_FAILURE;
     }
 
     printf("PID %d, K = %zu, N = %zu, лимит потоков = %zu\n", (int)getpid(), k, n, threads);
@@ -112,8 +112,12 @@ int main(int argc, char **argv)
     sum_opts_t opts = {threads, strategy, verbose, (unsigned)pause_sec};
     sum_info_t info;
     double t0 = now_sec();
-    if (sum_arrays(data, k, n, res, &opts, &info) != 0)
-        goto out;
+    if (sum_arrays(data, k, n, res, &opts, &info) != 0) {
+        free(ref);
+        free(res);
+        free(data);
+        return EXIT_FAILURE;
+    }
     double dt = now_sec() - t0;
 
     if (info.threads == 0)
@@ -137,19 +141,23 @@ int main(int argc, char **argv)
     // всегда сверяем с обычным последовательным сложением
     sum_opts_t seq = {1, STRAT_SEQ, 0, 0};
     sum_info_t si;
-    if (sum_arrays(data, k, n, ref, &seq, &si) != 0)
-        goto out;
+    if (sum_arrays(data, k, n, ref, &seq, &si) != 0) {
+        free(ref);
+        free(res);
+        free(data);
+        return EXIT_FAILURE;
+    }
     if (memcmp(ref, res, n * sizeof(long long)) != 0) {
         fprintf(stderr, "Проверка: результат НЕ совпадает с последовательным\n");
-        goto out;
+        free(ref);
+        free(res);
+        free(data);
+        return EXIT_FAILURE;
     }
     printf("Проверка: совпадает с последовательным сложением\n");
 
-    rc = EXIT_SUCCESS;
-
-out:
     free(ref);
     free(res);
     free(data);
-    return rc;
+    return EXIT_SUCCESS;
 }
