@@ -12,7 +12,7 @@ static void usage(const char *prog)
 {
     fprintf(stderr,
             "Использование: %s -t THREADS [опции]\n"
-            "  -t T      максимальное число одновременно работающих потоков\n"
+            "  -t T      максимальное число одновременно работающих потоков(обязателен)\n"
             "  -k K      число массивов (по умолчанию 8)\n"
             "  -n N      длина массивов (по умолчанию 1000000)\n"
             "  -i        ввести K, N и массивы с клавиатуры (или: -i < файл)\n"
@@ -122,15 +122,15 @@ int main(int argc, char **argv)
 
     if (info.threads == 0)
         printf("Стратегия: %s (в главном потоке, работы мало), время: %.3f мс\n",
-               strategy_name(info.strategy), dt * 1e3);
+               strategy_name(info.strategy), dt * 1000);
     else
         printf("Стратегия: %s, рабочих потоков: %zu, время: %.3f мс\n",
-               strategy_name(info.strategy), info.threads, dt * 1e3);
+               strategy_name(info.strategy), info.threads, dt * 1000);
     if (info.proc_threads > 0)
         printf("Потоков в процессе во время работы (/proc/self/status): %d\n", info.proc_threads);
 
-    size_t show = small ? n : (n < PRINT_LIMIT ? n : PRINT_LIMIT);
-    if (small)
+    size_t show = n < PRINT_LIMIT ? n : PRINT_LIMIT;
+    if (show == n)
         printf("Результат:");
     else
         printf("Результат (первые %zu):", show);
