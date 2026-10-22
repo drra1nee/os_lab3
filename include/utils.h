@@ -15,6 +15,9 @@ double now_sec(void);
 int proc_thread_count(void);
 
 // массивы лежат подряд, i-й начинается с data + i * N
+// выделяет память под K массивов длины N, NULL при ошибке
+int *alloc_arrays(size_t k, size_t n);
+
 void fill_random(int *data, size_t k, size_t n);
 
 // читает с клавиатуры K и N, потом K*N чисел

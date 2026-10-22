@@ -5,8 +5,7 @@
 
 // лучшее время из REPEATS запусков
 static int measure(const int *data, size_t k, size_t n, long long *res,
-                   const sum_opts_t *o, double *best, sum_info_t *info)
-{
+                   const sum_opts_t *o, double *best, sum_info_t *info) {
     *best = -1.0;
     for (int r = 0; r < REPEATS; r++) {
         double t0 = now_sec();
@@ -19,8 +18,7 @@ static int measure(const int *data, size_t k, size_t n, long long *res,
     return 0;
 }
 
-int run_benchmark(const int *data, size_t k, size_t n, size_t max_threads, strategy_t strategy)
-{
+int run_benchmark(const int *data, size_t k, size_t n, size_t max_threads, strategy_t strategy) {
     long long *res = malloc(n * sizeof(long long));
     if (res == NULL) {
         perror("malloc(result)");

@@ -22,13 +22,11 @@ typedef struct {
 
 static const char *const strategy_names[] = {"auto", "seq", "columns", "arrays"};
 
-const char *strategy_name(strategy_t s)
-{
+const char *strategy_name(strategy_t s) {
     return strategy_names[s];
 }
 
-int parse_strategy(const char *str, strategy_t *out)
-{
+int parse_strategy(const char *str, strategy_t *out) {
     for (size_t i = 0; i < sizeof(strategy_names) / sizeof(strategy_names[0]); i++) {
         if (strcmp(str, strategy_names[i]) == 0) {
             *out = (strategy_t)i;
@@ -38,14 +36,12 @@ int parse_strategy(const char *str, strategy_t *out)
     return -1;
 }
 
-static size_t min_sz(size_t a, size_t b)
-{
+static size_t min_sz(size_t a, size_t b) {
     return a < b ? a : b;
 }
 
 strategy_t plan_strategy(size_t k, size_t n, size_t max_threads,
-                         strategy_t requested, size_t *threads)
-{
+                         strategy_t requested, size_t *threads) {
     if (max_threads == 0)
         max_threads = 1;
 
@@ -84,8 +80,7 @@ strategy_t plan_strategy(size_t k, size_t n, size_t max_threads,
 
 // dst += массивы a0..a1 в столбцах c0..c1
 static void add_rows(const int *data, size_t n, size_t a0, size_t a1,
-                     size_t c0, size_t c1, long long *dst)
-{
+                     size_t c0, size_t c1, long long *dst) {
     for (size_t i = a0; i < a1; i++) {
         const int *row = data + i * n;
         for (size_t j = c0; j < c1; j++)
@@ -93,8 +88,7 @@ static void add_rows(const int *data, size_t n, size_t a0, size_t a1,
     }
 }
 
-static void *worker(void *p)
-{
+static void *worker(void *p) {
     worker_arg_t *w = p;
     double t0 = now_sec();
     size_t c0 = w->n * w->id / w->nthreads;
@@ -147,8 +141,7 @@ static void *worker(void *p)
     return NULL;
 }
 
-static void join_all(pthread_t *tids, size_t count)
-{
+static void join_all(pthread_t *tids, size_t count) {
     for (size_t i = 0; i < count; i++) {
         int rc = pthread_join(tids[i], NULL);
         if (rc != 0)
@@ -157,8 +150,7 @@ static void join_all(pthread_t *tids, size_t count)
 }
 
 int sum_arrays(const int *data, size_t k, size_t n, long long *res,
-               const sum_opts_t *opts, sum_info_t *info)
-{
+               const sum_opts_t *opts, sum_info_t *info) {
     size_t t;
     strategy_t s = plan_strategy(k, n, opts->max_threads, opts->strategy, &t);
 

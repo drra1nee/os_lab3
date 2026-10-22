@@ -8,8 +8,7 @@
 
 #define PRINT_LIMIT 10
 
-static void usage(const char *prog)
-{
+static void usage(const char *prog) {
     fprintf(stderr,
             "Использование: %s -t THREADS [опции]\n"
             "  -t T      максимальное число одновременно работающих потоков(обязателен)\n"
@@ -23,8 +22,7 @@ static void usage(const char *prog)
             prog);
 }
 
-static int parse_size(const char *s, size_t *out)
-{
+static int parse_size(const char *s, size_t *out) {
     char *end;
     errno = 0;
     unsigned long long v = strtoull(s, &end, 10);
@@ -34,8 +32,7 @@ static int parse_size(const char *s, size_t *out)
     return 0;
 }
 
-int main(int argc, char **argv)
-{
+int main(int argc, char **argv) {
     size_t threads = 0, k = 8, n = 1000000, pause_sec = 0;
     strategy_t strategy = STRAT_AUTO;
     int verbose = 0, bench = 0, input = 0, opt;
@@ -69,15 +66,9 @@ int main(int argc, char **argv)
         if (read_arrays(&data, &k, &n) != 0)
             return EXIT_FAILURE;
     } else {
-        if (k > SIZE_MAX / n / sizeof(int)) {
-            fprintf(stderr, "K*N слишком велико\n");
+        data = alloc_arrays(k, n);
+        if (data == NULL)
             return EXIT_FAILURE;
-        }
-        data = malloc(k * n * sizeof(int));
-        if (data == NULL) {
-            perror("malloc(arrays)");
-            return EXIT_FAILURE;
-        }
         fill_random(data, k, n);
     }
 
