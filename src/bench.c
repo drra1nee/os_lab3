@@ -34,7 +34,6 @@ int run_benchmark(const int *data, size_t k, size_t n, size_t max_threads, strat
         free(res);
         return -1;
     }
-
     printf("K = %zu, N = %zu, T(1) = %.3f мс\n", k, n, t1 * 1e3);
     printf("%4s  %-8s  %7s  %10s  %6s  %6s\n", "p", "стратегия", "потоков", "время, мс", "S", "E");
 
