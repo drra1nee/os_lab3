@@ -45,4 +45,4 @@ ps -T -p $(pgrep -n array_sum)
 make clean
 ```
 
-Отчёт: `report/report.docx`
+Отчёт: `report/report.pdf` (`report/report.docx`)
